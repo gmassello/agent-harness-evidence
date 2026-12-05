@@ -1,6 +1,5 @@
 # 03 · One agent per tool, in iTerm, and an orchestrator
 
-**Criteria:** Judgment · Operationalization · Interaction
 
 Instead of one long chat that does everything, each personal tool gets its own Claude Code session in its own iTerm tab: WhatsApp, Slack, Discord, Gmail, LinkedIn, Hotmail, Calendar, Reminders, News and Hackathons. A first tab runs an **orchestrator** that talks to the others.
 

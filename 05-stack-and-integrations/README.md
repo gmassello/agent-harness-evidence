@@ -1,6 +1,5 @@
 # 05 · Stack and integrations: connecting systems and LLMs
 
-**Criteria:** Judgment · Operationalization · Evaluation
 
 Integrating models with real systems is where most of my work sits. Every cell below comes from a file in the public repo (manifest, workflow, README or ARCHITECTURE).
 

@@ -1,6 +1,5 @@
 # 08 · Tools that answer wrong without failing
 
-**Criteria:** Evaluation · Refinement · Operationalization
 
 I run a token-saving proxy that rewrites shell commands and filters their output. In some cases it returned a **plausible but false** answer instead of an error, which is worse than failing: the agent believes it.
 

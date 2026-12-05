@@ -1,6 +1,5 @@
 # 10 · Hackathons
 
-**Criteria:** all five, each one under a deadline and judged by outsiders.
 
 ## Won
 
@@ -8,10 +7,10 @@
 
 [gmassello/aiquest-minitel-client](https://github.com/gmassello/aiquest-minitel-client). The task was a 24-hour TCP client for a binary protocol: authenticate, run `DUMP` twice (the first one always fails, by design), and recover from a server that drops connections on purpose. The rules required Globant's internal coding-agent tooling (CODA) and a small budget of GEAI credits.
 
-- **Evaluation.** Tests per module, and a coverage gate of 80% pinned in `pyproject.toml` (`--cov-fail-under=80`), so a run that drops below it **fails** instead of warning. 26 tests cover the validation surface: injection and bounds.
-- **Refinement over AI output.** [`docs/NEO.md`](https://github.com/gmassello/aiquest-minitel-client/blob/main/docs/NEO.md) lists every suggestion made by the AI code reviewer (Neo), with its status (implemented or not) and the code before and after.
-- **Operationalization.** Every session is recorded to JSON, and a replay TUI reproduces it step by step.
-- **Result.** Winner (reported by me; the winners were announced on an internal Globant channel, so there is no public link).
+- **Tests.** Tests per module, and a coverage gate of 80% pinned in `pyproject.toml` (`--cov-fail-under=80`), so a run that drops below it **fails** instead of warning. 26 tests cover the validation surface: injection and bounds.
+- **AI review, tracked.** [`docs/NEO.md`](https://github.com/gmassello/aiquest-minitel-client/blob/main/docs/NEO.md) lists every suggestion made by the AI code reviewer (Neo), with its status (implemented or not) and the code before and after.
+- **Recording and replay.** Every session is recorded to JSON, and a replay TUI reproduces it step by step.
+- **Result.** Winner: one of three people on the leaderboard that Globant Learning announced by email (internal, so there is no public link).
 
 ### Hindsight: Build with DataHub, The Agent Hackathon (Devpost, ~764 registrants)
 

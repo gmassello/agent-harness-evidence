@@ -1,6 +1,5 @@
 # 07 · Governance by design: what the agent may publish
 
-**Criteria:** Judgment · Evaluation · Refinement · Operationalization
 
 **Risk.** An agent with shell access can commit and push under the wrong identity, or to a client's repository.
 

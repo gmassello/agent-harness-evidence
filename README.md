@@ -21,15 +21,9 @@ The idea that runs through it: **the model proposes, code decides, a person appr
 | 09 | [Second Witness](09-second-witness) | A real problem, real users on a public mailing list, and features driven by their requests | ~1,400-camera network; 115 cameras running with no partner |
 | 10 | [Hackathons](10-hackathons) | Two wins: **Globant AI Quest** and **Hindsight** (DataHub, *Challenge Winners*) | 9 entries, each with what it shows |
 
-## Criteria map
+## Dimensions
 
-| Criterion | Strongest evidence |
-|---|---|
-| **Interaction:** structured, iterative collaboration | Plan mode with success criteria defined first ([06](06-harness)); questions to real users, and their answers turned into features ([09](09-second-witness)) |
-| **Evaluation:** explicit validation of outputs | Writes re-read through a second channel ([10](10-hackathons)); figures recomputable by command, and an isolated agent run checked against the data ([09](09-second-witness)); false-output table ([08](08-false-outputs)) |
-| **Refinement:** meaningful improvement over AI output | AI reviewer suggestions tracked one by one ([10](10-hackathons)); a misread tool field became a global rule ([02](02-mcp)); mistake → rule → script ([06](06-harness)) |
-| **Operationalization:** AI in repeatable workflows | Hooks and pre-commit checks ([06](06-harness)); skills with one owner per tool ([01](01-skills)); consoles and orchestrator ([03](03-consoles)) |
-| **Judgment:** tradeoffs and governance | Git guard ([07](07-governance)); confirmed-draft protocol ([03](03-consoles)); "the model proposes, code decides" across seven projects ([05](05-stack-and-integrations)) |
+Which AI Fluency dimension each piece supports is stated in my own words in my evidence pack, not here.
 
 ## What is public and what is not
 
@@ -40,7 +34,7 @@ The idea that runs through it: **the model proposes, code decides, a person appr
 ## Claims this repo does not make
 
 - No productivity percentage: there is no clean baseline to compare against.
-- Only two of the hackathon entries won. The Globant AI Quest result was announced internally, so it is reported, not linked.
+- Only two of the hackathon entries won. The Globant AI Quest result was announced by email inside Globant, so there is no public link.
 
 ## Check
 

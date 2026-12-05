@@ -1,6 +1,5 @@
 # 02 · MCP: how I add, test and build them
 
-**Criteria:** Evaluation · Operationalization · Judgment
 
 ## Managing the ones I use
 

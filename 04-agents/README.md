@@ -1,6 +1,5 @@
 # 04 · Subagents
 
-**Criteria:** Judgment · Operationalization
 
 A subagent starts with no context. It gets a narrow role, a short list of tools, and what it must **not** do. Each one below is a file in the harness.
 

@@ -1,6 +1,5 @@
 # 01 · Skills: how I design them
 
-**Criteria:** Operationalization · Refinement · Judgment
 
 134 skills in the private harness, all written with the agent and reviewed by me. **[`catalog.md`](catalog.md)** lists every work skill and tool skill (anonymized), the MCP servers, APIs and CLIs they use, and the requests from a typical day that they answer.
 
