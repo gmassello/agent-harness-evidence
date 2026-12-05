@@ -4,7 +4,7 @@
 
 I run a token-saving proxy that rewrites shell commands and filters their output. In some cases it returned a **plausible but false** answer instead of an error, which is worse than failing: the agent believes it.
 
-Each case was caught by checking against a second source, and then written into [`false-outputs-table.md`](false-outputs-table.md), a verbatim copy of the table that every session loads. It has 15 rows, and each one gives the symptom and the reliable way to read the real value. Examples:
+Each case was caught by checking against a second source, and then written into [`false-outputs-table.md`](false-outputs-table.md), the table that every session loads, translated to English. It has 15 rows, and each one gives the symptom and the reliable way to read the real value. Examples:
 
 | Command | What it returned | Caught by |
 |---|---|---|

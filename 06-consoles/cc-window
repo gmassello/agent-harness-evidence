@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# cc-window — abre (o enfoca) una ventana de iTerm con un Claude por pestana
-# Uso: cc-window [--side <comando> ...] <titulo> <marca> <nombre> <dir> <mensaje> [<marca> <nombre> <dir> <mensaje> ...]
+# cc-window — opens (or focuses) an iTerm window with one Claude per tab
+# Usage: cc-window [--side <command> ...] <title> <mark> <name> <dir> <message> [<mark> <name> <dir> <message> ...]
 side=""
 while [ "$1" = --side ]; do
     side="${side:+$side$'\x1f'}$2"
@@ -8,7 +8,7 @@ while [ "$1" = --side ]; do
 done
 title="$1"
 shift
-[ $# -ge 4 ] && [ $(($# % 4)) -eq 0 ] || { echo "Uso: cc-window <titulo> (<marca> <nombre> <dir> <mensaje>)..."; exit 1; }
+[ $# -ge 4 ] && [ $(($# % 4)) -eq 0 ] || { echo "Usage: cc-window <title> (<mark> <name> <dir> <message>)..."; exit 1; }
 
 keys=()
 for ((i = 1; i <= $#; i += 4)); do keys+=("${!i}"); done

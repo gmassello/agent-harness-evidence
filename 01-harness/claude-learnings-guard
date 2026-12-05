@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Hook UserPromptSubmit: cuando el contexto pasa el 80% de autoCompactWindow, pide a Claude que ofrezca /learnings antes de seguir. Una oferta por ciclo de compactacion.
-# Hook SessionStart(compact): despues de compactar (idle, auto o /compact) pide correr /learnings al proximo pedido, salvo que el aviso del 80% ya haya salido en ese ciclo. Requiere jq.
+# UserPromptSubmit hook: when the context passes 80% of autoCompactWindow, asks Claude to offer /learnings before continuing. One offer per compaction cycle.
+# SessionStart(compact) hook: after compacting (idle, auto or /compact) asks to run /learnings on the next request, unless the 80% warning already fired in that cycle. Requires jq.
 
 command -v jq >/dev/null || exit 0
 input=$(cat) || exit 0
@@ -9,7 +9,7 @@ input=$(cat) || exit 0
 marker="${TMPDIR:-/tmp}/claude-learnings-guard-$sid"
 if [ "$ev" = SessionStart ]; then
   [ -f "$marker" ] && exit 0
-  printf 'La sesion se compacto. Antes de atender el proximo pedido del usuario, invoca `/learnings` sin preguntar si correrlo (el skill pide ok antes de aplicar) y recien despues atende el pedido.\n'
+  printf 'The session was compacted. Before handling the user'"'"'s next request, invoke `/learnings` without asking whether to run it (the skill asks for ok before applying) and only then handle the request.\n'
   exit 0
 fi
 [ -f "$tr" ] || exit 0
@@ -31,5 +31,5 @@ fi
 (( ctx >= threshold )) || exit 0
 [ -f "$marker" ] && exit 0
 touch "$marker"
-printf 'El contexto esta en %dk de %dk (%d%%) y la auto-compactacion es inminente. Antes de seguir con el pedido, ofrece correr `/learnings` con AskUserQuestion; si acepta, invocalo y recien despues atende el pedido.\n' \
+printf 'Context is at %dk of %dk (%d%%) and auto-compaction is imminent. Before continuing with the request, offer to run `/learnings` with AskUserQuestion; if accepted, invoke it and only then handle the request.\n' \
   $(( ctx / 1000 )) $(( window / 1000 )) $(( ctx * 100 / window ))

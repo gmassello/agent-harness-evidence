@@ -1,180 +1,179 @@
 ---
 name: learnings
-description: "Revisa lo aprendido en esta sesion y propone donde guardarlo en dotfiles, y que pieza nueva conviene crear (skill, agente, command, hook, script, MCP) a partir de lo que se repite entre sesiones. Usar al cerrar una sesion larga, antes de una compactacion o con \"que aprendimos\", \"guardalo para la proxima\", \"que skill nos falta\". Un dato suelto que vale solo en esta maquina se guarda directo en la memoria automatica, sin este skill."
-argument-hint: "[tema para acotar]"
+description: "Reviews what was learned in this session and proposes where to save it in dotfiles, and which new piece is worth creating (skill, agent, command, hook, script, MCP) based on what repeats across sessions. Use when closing a long session, before a compaction, or with \"what did we learn\", \"save it for next time\", \"which skill are we missing\". A loose fact that only applies on this machine goes straight into automatic memory, without this skill."
+argument-hint: "[topic to narrow down]"
 ---
 
-Cosecha lo aprendido en esta sesión hacia `~/Documents/dotfiles`, para que la próxima sesión arranque
-sabiéndolo, y propone las piezas que faltan.
+Harvests what was learned in this session into `~/Documents/dotfiles`, so the next session starts
+already knowing it, and proposes the missing pieces.
 
-Si `$ARGUMENTS` trae un tema, acotá el análisis a eso. Si viene vacío, mirá toda la sesión.
+If `$ARGUMENTS` has a topic, narrow the analysis to it. If it is empty, look at the whole session.
 
-## Paso 0: Leer la sesión
+## Step 0: Read the session
 
-La fuente es el transcript en disco, no solo el contexto: después de una compactación, la parte vieja
-está solo ahí.
+The source is the transcript on disk, not just the context: after a compaction, the old part only
+lives there.
 
 ```bash
-python3 {baseDir}/scripts/senales.py                # sesion mas reciente del cwd
-python3 {baseDir}/scripts/senales.py <ruta.jsonl>   # otra sesion
+python3 {baseDir}/scripts/senales.py                # most recent session of the cwd
+python3 {baseDir}/scripts/senales.py <ruta.jsonl>   # another session
 ```
 
-Lista los pedidos del usuario, sus respuestas a preguntas, las llamadas que denegó (con lo que dijo),
-los errores de herramientas y si la sesión se compactó. Cada candidato sale de ahí con evidencia, no de
-memoria.
+It lists the user's requests, their answers to questions, the calls they denied (with what they said),
+tool errors, and whether the session was compacted. Every candidate comes from there with evidence, not
+from memory.
 
-Sin transcript (Antigravity, o el script dice "sin transcript"), trabajá con el contexto y decilo
-en una línea; no rellenes lo que no está.
+Without a transcript (Antigravity, or the script says "sin transcript" ("no transcript")), work from the
+context and say so in one line; do not fill in what is not there.
 
-## Paso 1: Qué cuenta como aprendizaje
+## Step 1: What counts as a learning
 
-**Entra:**
+**In:**
 
-- Algo que costó descubrir y no estaba escrito: un gotcha, un falso negativo, una herramienta que
-  devuelve una respuesta falsa sin avisar, un orden de pasos que evita un callejón. En el informe, un
-  error de herramienta seguido de un reintento distinto.
-- Una corrección del usuario que cambia cómo trabajar de acá en adelante, no solo en esta tarea. En el
-  informe, una llamada denegada con comentario o una respuesta "Other".
-- Un skill que existía y no se activó cuando correspondía, o que se activó de más.
+- Something that was hard to discover and was not written down: a gotcha, a false negative, a tool that
+  returns a false answer without warning, a step order that avoids a dead end. In the report, a tool
+  error followed by a different retry.
+- A user correction that changes how to work from now on, not just in this task. In the report, a
+  denied call with a comment or an "Other" answer.
+- A skill that existed and did not trigger when it should have, or that triggered too often.
 
-**No entra:** lo que no cambia una decisión futura: lo ya escrito en el repo (se prueba en el Paso 2,
-no de memoria), lo irrepetible de esta sesión (un PR, un path, una rama), lo que el código o `git log`
-cuentan solos, lo que se lee gratis al abrir el archivo, y las preferencias de tono o formato.
+**Out:** anything that does not change a future decision: what is already written in the repo (proven
+in Step 2, not from memory), what is unrepeatable about this session (a PR, a path, a branch), what the
+code or `git log` already tell, what you get for free by opening the file, and tone or format
+preferences.
 
-El resultado normal de este filtro es **cero o uno**. Una lista de cinco casi siempre es una lista
-inflada. Las piezas nuevas no pasan por este filtro: tienen el suyo en el Paso 3.
+The normal outcome of this filter is **zero or one**. A list of five is almost always an inflated list.
+New pieces do not go through this filter: they have their own in Step 3.
 
-## Paso 2: Verificar contra el repo
+## Step 2: Check against the repo
 
-Por cada candidato, buscar antes de proponerlo, en todo el repo y no solo en los `.md`:
+For each candidate, search before proposing it, across the whole repo and not only in the `.md` files:
 
 ```bash
 git -C ~/Documents/dotfiles grep -n -i "<termino>" -- ':!*.html'
 ```
 
-El que ya está documentado se descarta, y se dice que se descartó y dónde estaba: sirve de prueba de
-que el filtro corrió de verdad.
+One that is already documented is discarded, and you say it was discarded and where it was: that proves
+the filter actually ran.
 
-Caso aparte: si el conocimiento **ya estaba en un skill pero el skill no se activó**, el arreglo no es
-agregar contenido sino tocar la `description`, que es lo único que se carga en toda sesión. Proponé la
-frase de trigger que faltaba, no una sección nueva.
+Special case: if the knowledge **was already in a skill but the skill did not trigger**, the fix is not
+adding content but touching the `description`, which is the only thing loaded in every session. Propose
+the missing trigger phrase, not a new section.
 
-## Paso 3: Piezas nuevas
+## Step 3: New pieces
 
-Corre siempre, haya o no aprendizajes. Mirá la repetición entre sesiones del mismo proyecto:
+Always runs, whether or not there are learnings. Look at repetition across sessions of the same project:
 
 ```bash
 python3 {baseDir}/scripts/senales.py --ultimas 10
 ```
 
-Cuenta comandos Bash (dos primeras palabras), skills invocados y encadenados, y comandos `/x`
-tipeados, con en cuántas sesiones aparece cada uno. Cruzalo con los pedidos del Paso 0:
+It counts Bash commands (first two words), invoked and chained skills, and typed `/x` commands, with
+how many sessions each one appears in. Cross it with the requests from Step 0:
 
-| Señal | Pieza |
+| Signal | Piece |
 |---|---|
-| Un flujo de 3+ pasos reconstruido desde cero que va a volver (otra suite, otro PR, otro repo) | skill |
-| La misma herramienta manejada con recetas propias en dos skills, o en ninguno | `tool-<herramienta>` |
-| Un análisis largo delegado que vuelve con un veredicto, o que ensucia el contexto con lecturas | agent |
-| El usuario pidió lo mismo con distintas palabras, o encadenó a mano los mismos skills | command |
-| Una regla que se rompió aunque estaba escrita, o un paso que solo sirve si corre siempre | hook |
-| Un one-liner de shell copiado o reescrito varias veces | script |
-| Acceso a un sistema externo hecho a mano con curl o la CLI una y otra vez | MCP |
-| Un artefacto que un skill escribe y ninguno lee (la columna "Lo lee" de `<grupo>.html` dice *nadie*) | ninguna: es una pieza **desconectada**, y el arreglo es sumar ese archivo a la columna `lee` del skill que deberia consumirlo. Un entregable final (`README.md`, `ci.yml`, la ficha) es huerfano legitimo |
+| A 3+ step flow rebuilt from scratch that will come back (another suite, another PR, another repo) | skill |
+| The same tool handled with home-grown recipes in two skills, or in none | `tool-<herramienta>` |
+| A long delegated analysis that comes back with a verdict, or that clutters the context with reads | agent |
+| The user asked for the same thing in different words, or chained the same skills by hand | command |
+| A rule that was broken even though it was written down, or a step that only works if it always runs | hook |
+| A shell one-liner copied or rewritten several times | script |
+| Access to an external system done by hand with curl or the CLI over and over | MCP |
+| An artifact that one skill writes and none reads (the "Lo lee" ("Read by") column of `<grupo>.html` says *nadie* ("nobody")) | none: it is a **disconnected** piece, and the fix is adding that file to the `lee` column of the skill that should consume it. A final deliverable (`README.md`, `ci.yml`, the record) is a legitimate orphan |
 
-Se propone una pieza cuando su señal aparece en **2+ sesiones o 3+ veces en una**. Lo genérico
-(`sed -n`, `git add`, `python3 -`) no es señal: mirá qué hacía ese comando, no su nombre. La pieza pasa
-el grep del Paso 2 (puede existir con otro nombre) y lo que se pierde por no crearla tiene que ser
-concreto: qué se va a reconstruir la próxima vez.
+A piece is proposed when its signal shows up in **2+ sessions or 3+ times in one**. Generic commands
+(`sed -n`, `git add`, `python3 -`) are not a signal: look at what that command was doing, not its name.
+The piece passes the Step 2 grep (it may exist under another name) and what is lost by not creating it
+must be concrete: what will be rebuilt next time.
 
-Ante la duda entre skill nuevo y sección en uno existente, gana el existente: un skill de más compite
-por activarse con todos los que ya hay.
+When in doubt between a new skill and a section in an existing one, the existing one wins: one more
+skill competes to trigger against all the ones already there.
 
-## Paso 4: Elegir destino
+## Step 4: Choose the destination
 
-| Lo aprendido | Dónde va |
+| What was learned | Where it goes |
 |---|---|
-| Know-how de un dominio, con pasos repetibles y triggers claros | skill nuevo: `claude-code/skills/<prefijo>-<verbo>-<objeto>/SKILL.md` |
-| Un caso que un skill existente no contemplaba | fila en su `## Gotchas`, o sección nueva si es un paso del flujo |
-| Gotcha de una herramienta puntual (git, gh, Chrome, Maven, adb…) | `## Gotchas` de `tool-<herramienta>` |
-| Detalle que engordaría el SKILL.md | `references/<tema>.md` del skill + puntero `{baseDir}/references/<tema>.md` |
-| Lo mismo que ya repiten dos o más skills | `skills/_shared/<tema>.md`, referenciado con `{baseDir}/../_shared/<tema>.md` |
-| Criterio de juicio que se delega entero y vuelve con un veredicto | agent en `claude-code/agents/` |
-| Regla de cómo trabajar, transversal a todo proyecto | `claude-code/CLAUDE.md` |
-| Herramienta que miente o gotcha del proxy | `claude-code/RTK.md` |
-| Vale para un repo solo | `projects/<nombre>/CLAUDE.md` |
-| Vale solo en esta máquina o este directorio | un skill o regla de dotfiles; en el repo de trabajo, siempre un skill `work-automation-*`. La memoria automática del proyecto no se usa |
-| Flujo que conviene invocar con un slash | `claude-code/commands/` |
-| Algo que tiene que pasar siempre, sin depender de que el modelo se acuerde (bloquear, avisar, reescribir) | hook: script en `scripts/` + registro en `claude-code/settings.json` |
-| Comando de shell que se armó a mano más de una vez | script en `scripts/` (se linkea a `~/.local/bin/`) |
-| Acceso a un sistema externo que se hizo a mano con curl o la CLI una y otra vez | MCP en `claude-code/mcp.json` |
+| Domain know-how, with repeatable steps and clear triggers | new skill: `claude-code/skills/<prefijo>-<verbo>-<objeto>/SKILL.md` |
+| A case an existing skill did not cover | row in its `## Gotchas`, or a new section if it is a flow step |
+| Gotcha of a specific tool (git, gh, Chrome, Maven, adb…) | `## Gotchas` of `tool-<herramienta>` |
+| Detail that would bloat the SKILL.md | `references/<tema>.md` of the skill + pointer `{baseDir}/references/<tema>.md` |
+| The same thing two or more skills already repeat | `skills/_shared/<tema>.md`, referenced with `{baseDir}/../_shared/<tema>.md` |
+| Judgment criteria delegated whole that come back with a verdict | agent in `claude-code/agents/` |
+| Rule about how to work, cross-cutting to every project | `claude-code/CLAUDE.md` |
+| Tool that lies, or proxy gotcha | `claude-code/RTK.md` |
+| Applies to one repo only | `projects/<nombre>/CLAUDE.md` |
+| Applies only on this machine or this directory | a dotfiles skill or rule; in the work repo, always a `work-automation-*` skill. The project's automatic memory is not used |
+| Flow worth invoking with a slash | `claude-code/commands/` |
+| Something that must always happen, without relying on the model remembering (block, warn, rewrite) | hook: script in `scripts/` + registration in `claude-code/settings.json` |
+| Shell command assembled by hand more than once | script in `scripts/` (linked to `~/.local/bin/`) |
+| Access to an external system done by hand with curl or the CLI over and over | MCP in `claude-code/mcp.json` |
 
-Prefijos de skill en uso: `work-automation-*` (trabajo), `personal-*` (proyectos propios), `hackathon-*`
-(entregas con deadline), `portal-*` y `tool-*` (manejo de una herramienta). Un skill nuevo entra en uno
-de esos o justifica por qué abre uno.
+Skill prefixes in use: `work-automation-*` (work), `personal-*` (own projects), `hackathon-*`
+(deadline deliveries), `portal-*` and `tool-*` (handling a tool). A new skill goes into one of those or
+justifies why it opens a new one.
 
-## Paso 5: Proponer y esperar
+## Step 5: Propose and wait
 
-Cada candidato, aprendizaje o pieza nueva, se explica primero **en simple**: dos o tres oraciones en
-español llano, sin jerga, que digan qué pasó, qué cambia la próxima vez y qué se gana. Un término
-técnico que no se puede evitar va con su explicación entre paréntesis. Después, las líneas técnicas:
+Each candidate, learning or new piece, is first explained **in plain words**: two or three sentences in
+plain Spanish, no jargon, saying what happened, what changes next time and what is gained. A technical
+term that cannot be avoided comes with its explanation in parentheses. Then, the technical lines:
 
-1. **En simple:** las dos o tres oraciones.
-2. **Dónde va:** el archivo concreto.
-3. **Por qué no estaba:** el grep del Paso 2 y su resultado; para una pieza nueva, también los conteos
-   del Paso 3.
-4. **El texto propuesto:** las líneas que se agregan, no el archivo entero. Para una pieza nueva, el
-   tipo, el `name`, la `description` (con el "Para X va Y" contra el vecino) y los títulos de sus
-   secciones.
+1. **In plain words:** the two or three sentences.
+2. **Where it goes:** the concrete file.
+3. **Why it was missing:** the Step 2 grep and its result; for a new piece, also the Step 3 counts.
+4. **Proposed text:** the lines to add, not the whole file. For a new piece, the type, the `name`, the
+   `description` (with the "For X use Y" against its neighbor) and its section titles.
 
-Ordenados por valor, el más útil primero. La elección va por `AskUserQuestion` con `multiSelect`:
-`label` y `description` de cada opción en llano, y las cuatro líneas en el `preview`, no en el texto
-previo a la llamada (ese texto puede no verse).
+Ordered by value, most useful first. The choice goes through `AskUserQuestion` with `multiSelect`:
+`label` and `description` of each option in plain words, and the four lines in the `preview`, not in
+the text before the call (that text may not be seen).
 
-Hasta acá no se escribió ni un archivo.
+Up to here, not a single file has been written.
 
-## Paso 6: Aplicar lo aprobado
+## Step 6: Apply what was approved
 
-Las convenciones del repo están en `~/Documents/dotfiles/CLAUDE.md` § Convenciones: leerlas antes de
-escribir. Las que no están ahí:
+The repo conventions are in `~/Documents/dotfiles/CLAUDE.md` § Convenciones: read them before writing.
+The ones not listed there:
 
-- El `name` del frontmatter es idéntico al nombre del directorio. Skills sin tildes; agents y commands
-  con tildes y voseo.
-- La clave de herramientas se llama `allowed-tools` en skills y `tools` en agents.
-- El cierre habitual de un SKILL.md es `## Verificar` → `## Gotchas` (tabla `| Trampa | Regla |`) →
+- The frontmatter `name` is identical to the directory name. Skills without accents; agents and
+  commands with accents and voseo.
+- The tools key is called `allowed-tools` in skills and `tools` in agents.
+- The usual ending of a SKILL.md is `## Verificar` → `## Gotchas` (table `| Trampa | Regla |`) →
   `## Modificar / eliminar`.
 
-Una pieza nueva suma su fila en `docs/resumenes.tsv` y, si es un skill de un grupo con página de
-flujo, en `docs/<grupo>-flujo.tsv` (§ Convenciones). Un hook se registra en `claude-code/settings.json`;
-un MCP se registra corriendo `install.sh`.
+A new piece adds its row to `docs/resumenes.tsv` and, if it is a skill of a group with a flow page, to
+`docs/<grupo>-flujo.tsv` (§ Convenciones). A hook is registered in `claude-code/settings.json`; an MCP
+is registered by running `install.sh`.
 
-Si el cambio toca `README.md`, `CLAUDE.md` o agrega un archivo nuevo al repo, actualizá también
-`docs/CHANGELOG.md` en el mismo paso.
+If the change touches `README.md`, `CLAUDE.md` or adds a new file to the repo, also update
+`docs/CHANGELOG.md` in the same step.
 
-## Verificar
+## Verify
 
-- Las páginas generadas: `python3 .githooks/build-catalog.py` y `python3 .githooks/build-flujo.py
-  --root <copia>` sin error (o el pre-commit al commitear), con la pieza nueva en su página.
-- Un skill con script: su self-check (`--self-test` o el `__main__` con asserts).
+- The generated pages: `python3 .githooks/build-catalog.py` and `python3 .githooks/build-flujo.py
+  --root <copia>` without errors (or the pre-commit when committing), with the new piece on its page.
+- A skill with a script: its self-check (`--self-test` or the `__main__` with asserts).
 
 ## Gotchas
 
-| Trampa | Regla |
+| Trap | Rule |
 |---|---|
-| `grep -r` sobre varios archivos pasa por rtk y devuelve "N matches in M files": parece que no está documentado | `git grep -n` o `rtk proxy grep`, nunca un "no está" sin ver las líneas |
-| El transcript más reciente del cwd es de otra sesión abierta en el mismo directorio | Mirar que los pedidos del informe sean los de esta conversación; si no, pasar la ruta del `.jsonl` |
-| El informe muestra un error y su arreglo como dos cosas distintas | El aprendizaje es el par: qué falló y qué lo destrabó |
-| Una pieza nueva propuesta solo porque un comando genérico (`sed`, `git`) se repite | La señal es la tarea que se repite, no la herramienta |
+| `grep -r` over several files goes through rtk and returns "N matches in M files": it looks undocumented | `git grep -n` or `rtk proxy grep`, never a "it is not there" without seeing the lines |
+| The most recent transcript of the cwd belongs to another session open in the same directory | Check that the report's requests are this conversation's; if not, pass the `.jsonl` path |
+| The report shows an error and its fix as two separate things | The learning is the pair: what failed and what unblocked it |
+| A new piece proposed only because a generic command (`sed`, `git`) repeats | The signal is the repeated task, not the tool |
 
-## Reglas
+## Rules
 
-- Si no hay nada que valga la pena, decilo en una línea y terminá. Es el resultado esperado de la
-  mayoría de las sesiones y no es un fracaso del skill.
-- Ningún "esto no estaba cubierto" se afirma de memoria: cada uno viene con el grep que lo respalda.
-- No reescribir ni reordenar lo que ya está en el archivo destino; solo agregar lo nuevo donde
-  corresponde.
+- If there is nothing worthwhile, say so in one line and stop. That is the expected outcome of most
+  sessions and not a failure of the skill.
+- No "this was not covered" is claimed from memory: each one comes with the grep that backs it.
+- Do not rewrite or reorder what is already in the destination file; only add the new content where it
+  belongs.
 
-## Modificar / eliminar
+## Modify / remove
 
-El hook `scripts/claude-learnings-guard` ofrece `/learnings` cerca de la compactación: renombrar el
-skill obliga a cambiar su texto. La fila vive en `docs/resumenes.tsv` (tipo `skill`) y en
+The `scripts/claude-learnings-guard` hook offers `/learnings` near compaction: renaming the skill
+requires changing its text. The row lives in `docs/resumenes.tsv` (type `skill`) and in
 `docs/personal-flujo.tsv`.

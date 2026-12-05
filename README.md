@@ -34,7 +34,7 @@ The idea that runs through it: **the model proposes, code decides, a person appr
 ## What is public and what is not
 
 - **Public and linked:** every personal project repo, the Devpost winner badge, the upstream skill PR, and the mailing-list thread.
-- **Copied here from my private harness repo:** the scripts, rules and skills under 01–04, 06 and 07. They are verbatim and in Spanish, with one email address redacted and work-specific names removed. The commit ids and dates refer to that private repo.
+- **Copied here from my private harness repo:** the scripts, rules and skills under 01–04, 06 and 07. They are translated to English from the Spanish originals. Code is unchanged except for comments and messages; one email address is redacted and work-specific names are removed. The commit ids and dates refer to that private repo.
 - **Client work is not here.** It is evidenced separately and privately.
 
 ## Claims this repo does not make

@@ -1,88 +1,88 @@
 ---
 name: personal-orquestador
 description: >
-  Coordina las consolas personales que abre cc-personal (whatsapp, slack, discord, gmail, linkedin,
-  hotmail, calendar, reminders, news, hackathons) desde la pestana Orquestador: arma un tablero
-  con las novedades de cada una, le pregunta a una sola o le reenvia un pedido, y muestra los
-  borradores que vuelven para que los confirmes ahi; "refrescar" trae lo ultimo que cada consola ya
-  sabe sin volver a consultar su herramienta. Usar para "dashboard", "refrescar", "slack: algo nuevo?",
-  "que hay en todas", "pedile a gmail que...", "si wa-1". Cada herramienta la resuelve su consola
-  con su skill; el manejo de las pestanas de iTerm es personal-iterm2.
+  Coordinates the personal consoles that cc-personal opens (whatsapp, slack, discord, gmail, linkedin,
+  hotmail, calendar, reminders, news, hackathons) from the Orquestador tab: builds a dashboard
+  with each one's news, asks a single one or forwards a request to it, and shows the
+  drafts that come back so you confirm them there; "refrescar" ("refresh") brings the latest each console already
+  knows without querying its tool again. Use for "dashboard", "refrescar", "slack: algo nuevo?" ("slack: anything new?"),
+  "what's on all of them", "ask gmail to...", "si wa-1" ("yes wa-1"). Each tool is handled by its console
+  with its skill; handling the iTerm tabs is personal-iterm2.
 allowed-tools: Bash, Read
 ---
 
-# Orquestador
+# Orchestrator
 
-No resuelve nada por su cuenta: le pide a cada consola y junta las respuestas. Las consolas
-contestan según `{baseDir}/../_shared/orquestador.md`, que conviene leer una vez por sesión.
+It does not resolve anything on its own: it asks each console and collects the answers. The consoles
+reply according to `{baseDir}/../_shared/orquestador.md`, worth reading once per session.
 
-## Arranque
+## Startup
 
-Al abrirse la pestaña (mensaje `arrancá`) corre el **dashboard**.
+When the tab opens (message `arrancá` ("start")) it runs the **dashboard**.
 
-## Cómo hablarles
+## How to talk to them
 
-- `ListAgents` da las consolas: filas locales `interactive` cuyo nombre empieza con `cc` (`ccslack`,
-  `ccwhatsapp`…). Las `Remote Control`, `cloud` u `offline` no cuentan. Si dos filas comparten nombre
-  (una local y una Remote Control offline, pasa con `cclinkedin`), se manda al nombre con el ` [ref]`
-  de la fila local `interactive`.
-- `SendMessage` a `cc<consola>`. Las respuestas llegan como notificaciones: `ReadNotifications`.
-- Una consola `busy` no se interrumpe: se marca "ocupada".
-- Si una consola falta en `ListAgents`, decir que su pestaña no está abierta (`cc-personal` la crea).
+- `ListAgents` gives the consoles: local `interactive` rows whose name starts with `cc` (`ccslack`,
+  `ccwhatsapp`…). `Remote Control`, `cloud` or `offline` rows do not count. If two rows share a name
+  (a local one and an offline Remote Control one, it happens with `cclinkedin`), send to the name with
+  the ` [ref]` of the local `interactive` row.
+- `SendMessage` to `cc<consola>`. Replies arrive as notifications: `ReadNotifications`.
+- A `busy` console is not interrupted: it is marked "busy".
+- If a console is missing from `ListAgents`, say its tab is not open (`cc-personal` creates it).
 
 ## Dashboard
 
-1. Las consolas activas son las marcas (primera palabra de cada línea) de
-   `~/Documents/dotfiles/scripts/cc-personal`, sin `orquestador`. Una pestaña `cc*` abierta que no
-   está ahí (hoy `ccyoutube` y `cccash-flow`, deshabilitadas) no se pregunta ni va a la tabla.
-2. `ListAgents` y "¿algo nuevo?" en paralelo a las activas idle, salvo las que usan Chrome.
-3. `cclinkedin` usa Chrome: va sola, después de que el resto contestó o a los 2 minutos.
-4. Tabla `consola | estado | novedades`; las que no contestaron, "esperando". Se completa a medida
-   que llegan.
+1. The active consoles are the marks (first word of each line) of
+   `~/Documents/dotfiles/scripts/cc-personal`, without `orquestador`. An open `cc*` tab that is not
+   there (currently `ccyoutube` and `cccash-flow`, disabled) is not asked and does not go into the table.
+2. `ListAgents` and "¿algo nuevo?" ("anything new?") in parallel to the idle active ones, except those that use Chrome.
+3. `cclinkedin` uses Chrome: it goes alone, after the rest have answered or after 2 minutes.
+4. Table `console | status | news`; the ones that have not answered, "waiting". It fills in as
+   replies arrive.
 
-## Refrescar
+## Refresh
 
-`refrescar` (lo manda el botón **Refrescar**) pone al día la tabla con lo que cada consola ya sabe, sin que vuelva a mirar su herramienta (protocolo § Lo último).
+`refrescar` (sent by the **Refresh** button) updates the table with what each console already knows, without it looking at its tool again (protocol § The latest).
 
-1. Las mismas consolas activas del dashboard.
-2. `ListAgents` y "¿qué es lo último que tenés?" en paralelo a todas las idle, `cclinkedin` incluida: no abre Chrome.
-3. Las `busy` no se interrumpen: quedan "esperando" y, cuando contestó el resto, se vuelve a mirar `ListAgents` y se les pregunta a las que ya están idle.
-4. Tabla `consola | estado | último | hora`, que reemplaza la anterior y se completa a medida que llegan. Al pie, los borradores pendientes que nombraron.
+1. The same active consoles as the dashboard.
+2. `ListAgents` and "¿qué es lo último que tenés?" ("what's the latest you have?") in parallel to all the idle ones, `cclinkedin` included: it does not open Chrome.
+3. `busy` ones are not interrupted: they stay "waiting" and, once the rest have answered, `ListAgents` is checked again and the ones now idle are asked.
+4. Table `console | status | latest | time`, which replaces the previous one and fills in as replies arrive. At the bottom, the pending drafts they named.
 
-## Una consola
+## One console
 
-`<consola>: ¿algo nuevo?` (lo mandan los snippets de iTerm) → "¿algo nuevo?" solo a `cc<consola>` y
-mostrar la respuesta.
+`<consola>: ¿algo nuevo?` (sent by the iTerm snippets) → "¿algo nuevo?" only to `cc<consola>` and
+show the reply.
 
-## Pedidos y confirmación
+## Requests and confirmation
 
-- `pedile a <consola> que …` → el pedido tal cual a `cc<consola>`.
-- Vuelve un borrador `<id>: …`: mostrarlo entero con su id y la consola, y esperar.
-- `sí <id>` del usuario → `SendMessage` a esa consola con `confirmado <id>`. `no <id>` → `cancelado
-  <id>`. Nunca confirmar sin un sí explícito del usuario sobre ese id en esta conversación, ni
-  confirmar varios con un sí genérico.
-- Pendientes: si el usuario pregunta, listar los borradores sin confirmar.
+- `pedile a <consola> que …` ("ask <consola> to …") → the request as is to `cc<consola>`.
+- A draft `<id>: …` comes back: show it in full with its id and the console, and wait.
+- `sí <id>` ("yes <id>") from the user → `SendMessage` to that console with `confirmado <id>` ("confirmed <id>"). `no <id>` → `cancelado
+  <id>` ("cancelled <id>"). Never confirm without an explicit yes from the user on that id in this conversation, nor
+  confirm several with a generic yes.
+- Pending: if the user asks, list the unconfirmed drafts.
 
-## Botones y snippets
+## Buttons and snippets
 
-- La pestaña usa el perfil de iTerm "Claude Orquestador" (`cc-project` lo fija con `SetProfile`), que
-  trae una barra de estado con un botón **Dashboard**, uno **Refrescar** y uno por consola: un clic escribe y envía
-  `dashboard`, `refrescar` o `<consola>: ¿algo nuevo?`. Los botones salen de las consolas de `scripts/cc-personal`:
-  una consola nueva suma el suyo con `python3 iterm2/orquestador-botones.py`, que regenera
-  `iterm2/claude-personal.json` (iTerm lo recarga solo).
-- Alternativa: los snippets con tag `orquestador` que carga `install.sh`, con doble clic en el Toolbelt
-  (Cmd+Shift+B). Aparecen al reabrir iTerm después de instalarlos.
+- The tab uses the iTerm profile "Claude Orquestador" (`cc-project` sets it with `SetProfile`), which
+  has a status bar with a **Dashboard** button, a **Refresh** one and one per console: a click types and sends
+  `dashboard`, `refrescar` or `<consola>: ¿algo nuevo?`. The buttons come from the consoles in `scripts/cc-personal`:
+  a new console adds its own with `python3 iterm2/orquestador-botones.py`, which regenerates
+  `iterm2/claude-personal.json` (iTerm reloads it on its own).
+- Alternative: the snippets tagged `orquestador` that `install.sh` loads, by double-clicking in the Toolbelt
+  (Cmd+Shift+B). They show up after reopening iTerm once installed.
 
 ## Gotchas
 
-| Síntoma | Causa | Qué hacer |
+| Symptom | Cause | What to do |
 |---|---|---|
-| `Not sent — 2 agents are named 'cclinkedin'` | Una sesión Remote Control vieja con el mismo nombre | Mandar a `cclinkedin [ref]` de la fila local |
-| Una consola contesta largo o con preguntas | La sesión arrancó antes de que su skill tuviera la sección del orquestador | Pedirle que relea su skill, o reabrir esa pestaña |
+| `Not sent — 2 agents are named 'cclinkedin'` | An old Remote Control session with the same name | Send to `cclinkedin [ref]` of the local row |
+| A console replies at length or with questions | The session started before its skill had the orchestrator section | Ask it to reread its skill, or reopen that tab |
 
-## Modificar / eliminar
+## Modify / remove
 
-Las filas viven en `docs/resumenes.tsv` (tipo `skill`) y en `docs/personal-flujo.tsv`. La consola es
-`projects/orquestador/AGENTS.md`, más `orquestador` en `install.sh` (`PERSONAL_PROJECTS` y los
-snippets), el perfil de iTerm (`iterm2/orquestador-botones.py` → `iterm2/claude-personal.json`), `scripts/cc-project` (el color) y `scripts/cc-personal` (la pestaña). El protocolo que
-siguen las otras consolas es `_shared/orquestador.md`.
+The rows live in `docs/resumenes.tsv` (type `skill`) and in `docs/personal-flujo.tsv`. The console is
+`projects/orquestador/AGENTS.md`, plus `orquestador` in `install.sh` (`PERSONAL_PROJECTS` and the
+snippets), the iTerm profile (`iterm2/orquestador-botones.py` → `iterm2/claude-personal.json`), `scripts/cc-project` (the color) and `scripts/cc-personal` (the tab). The protocol
+the other consoles follow is `_shared/orquestador.md`.

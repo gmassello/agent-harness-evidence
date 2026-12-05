@@ -4,27 +4,28 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 consolas = re.findall(r'^\s+(\S+) (\S+) "\$D/', (ROOT / "scripts/cc-personal").read_text(), re.M)
-botones = [("Dashboard", "dashboard"), ("Refrescar", "refrescar")] + [(n, f"{m}: ¿algo nuevo?") for m, n in consolas if m != "orquestador"]
+# Sent texts are what the consoles receive and stay in Spanish; "refrescar" ("refresh") and "¿algo nuevo?" ("anything new?") are protocol phrases
+botones = [("Dashboard", "dashboard"), ("Refresh", "refrescar")] + [(n, f"{m}: ¿algo nuevo?") for m, n in consolas if m != "orquestador"]
 
 ACCIONES = {
-    "whatsapp": [("Nuevos", "¿qué hay de nuevo en WhatsApp?"), ("Audios", "resumime los audios sin leer"), ("Responder", "armame respuestas para los no leídos")],
-    "slack": [("Nuevos", "nuevos"), ("Menciones", "DMs y menciones sin responder"), ("Perfil", "perfil")],
-    "discord": [("Nuevos", "nuevos"), ("Menciones", "menciones por server")],
-    "gmail": [("Status", "status"), ("Acción", "qué mails piden acción")],
-    "linkedin": [("Novedades", "¿qué hay en LinkedIn?"), ("Feed", "resumime el feed"), ("Recruiters", "mensajes de recruiters")],
-    "hotmail": [("Revisar", "revisión de los últimos 7 días"), ("Última", "resumen de la última revisión")],
-    "calendar": [("Hoy", "agenda de hoy"), ("Mañana", "agenda de mañana"), ("Semana", "agenda de la semana")],
-    "reminders": [("Pendientes", "pendientes"), ("Vencidos", "vencidos y de hoy")],
-    "news": [("Nuevas", "noticias nuevas"), ("Stack", "qué salió de mi stack"), ("Mercado", "dólar, UF y blue")],
-    "hackathons": [("Scan", "scan completo"), ("Cierres", "cierres y pendientes de los próximos 7 días")],
+    "whatsapp": [("New", "¿qué hay de nuevo en WhatsApp?"), ("Audio", "resumime los audios sin leer"), ("Reply", "armame respuestas para los no leídos")],  # "what's new in WhatsApp?", "summarize unread audio messages", "draft replies to the unread ones"
+    "slack": [("New", "nuevos"), ("Mentions", "DMs y menciones sin responder"), ("Profile", "perfil")],  # "new", "unanswered DMs and mentions", "profile"
+    "discord": [("New", "nuevos"), ("Mentions", "menciones por server")],  # "new", "mentions per server"
+    "gmail": [("Status", "status"), ("Action", "qué mails piden acción")],  # "status", "which emails need action"
+    "linkedin": [("Updates", "¿qué hay en LinkedIn?"), ("Feed", "resumime el feed"), ("Recruiters", "mensajes de recruiters")],  # "what's on LinkedIn?", "summarize the feed", "messages from recruiters"
+    "hotmail": [("Review", "revisión de los últimos 7 días"), ("Latest", "resumen de la última revisión")],  # "review of the last 7 days", "summary of the latest review"
+    "calendar": [("Today", "agenda de hoy"), ("Tomorrow", "agenda de mañana"), ("Week", "agenda de la semana")],  # "today's agenda", "tomorrow's agenda", "this week's agenda"
+    "reminders": [("Pending", "pendientes"), ("Overdue", "vencidos y de hoy")],  # "pending", "overdue and due today"
+    "news": [("New", "noticias nuevas"), ("Stack", "qué salió de mi stack"), ("Market", "dólar, UF y blue")],  # "new headlines", "what shipped in my stack", "dollar, UF and blue-market rate"
+    "hackathons": [("Scan", "scan completo"), ("Deadlines", "cierres y pendientes de los próximos 7 días")],  # "full scan", "deadlines and pending items for the next 7 days"
 }
-DESCARTAR = ("Descartar", "olvidá lo propuesto sin confirmar; no borres nada")
+DESCARTAR = ("Discard", "olvidá lo propuesto sin confirmar; no borres nada")  # "forget the unconfirmed proposals; don't delete anything"
 for m in ("whatsapp", "slack", "gmail", "linkedin", "hotmail", "calendar", "reminders", "news"):
     ACCIONES[m].append(DESCARTAR)
 
 
 def boton(i, n, titulo, texto):
-    assert len(texto) <= 50, f"{titulo}: más de 50 caracteres, Claude Code lo toma como pegado y no lo envía"
+    assert len(texto) <= 50, f"{titulo}: more than 50 characters, Claude Code treats it as a paste and does not send it"
     return {
         "class": "iTermStatusBarActionComponent",
         "configuration": {
@@ -62,4 +63,4 @@ perfiles = {
     + [perfil(f"Claude {n}", f"6E1C4A3B-2D7F-4C59-9B0E-CC0A11D0C{i:03X}", ACCIONES[m]) for i, (m, n) in enumerate(consolas) if m in ACCIONES]
 }
 (ROOT / "iterm2/claude-personal.json").write_text(json.dumps(perfiles, ensure_ascii=False, indent=1) + "\n")
-print(len(perfiles["Profiles"]), "perfiles")
+print(len(perfiles["Profiles"]), "profiles")

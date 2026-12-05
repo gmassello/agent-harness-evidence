@@ -2,7 +2,7 @@
 
 **Criteria:** Interaction · Evaluation · Refinement · Operationalization
 
-A coding agent starts every session from zero, so it repeats the same mistakes. My answer is a versioned harness: global rules, skills, hooks and scripts in a private dotfiles repo (285 commits since 2026-03-13) that every session loads. The files here are verbatim copies; they are in Spanish because that is the language I work in.
+A coding agent starts every session from zero, so it repeats the same mistakes. My answer is a versioned harness: global rules, skills, hooks and scripts in a private dotfiles repo (285 commits since 2026-03-13) that every session loads. The files here are copies of the originals, translated to English: the originals are in Spanish, the language I work in. Code is unchanged except for comments and messages.
 
 ## Files
 
