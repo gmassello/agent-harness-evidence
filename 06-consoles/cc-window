@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# cc-window — abre (o enfoca) una ventana de iTerm con un Claude por pestana
+# Uso: cc-window [--side <comando> ...] <titulo> <marca> <nombre> <dir> <mensaje> [<marca> <nombre> <dir> <mensaje> ...]
+side=""
+while [ "$1" = --side ]; do
+    side="${side:+$side$'\x1f'}$2"
+    shift 2
+done
+title="$1"
+shift
+[ $# -ge 4 ] && [ $(($# % 4)) -eq 0 ] || { echo "Uso: cc-window <titulo> (<marca> <nombre> <dir> <mensaje>)..."; exit 1; }
+
+keys=()
+for ((i = 1; i <= $#; i += 4)); do keys+=("${!i}"); done
+
+if ! pgrep -xq iTerm2; then
+    open -a iTerm
+    for i in $(seq 1 30); do
+        [ "$(osascript -e 'tell application "iTerm" to count of windows' 2>/dev/null)" -ge 1 ] 2>/dev/null && break
+        sleep 1
+    done
+    startup=$(osascript -e 'tell application "iTerm" to get id of every window')
+fi
+
+osascript - "$side" "$title" "$@" <<'APPLESCRIPT'
+on run argv
+    set side to item 1 of argv
+    set keys to {}
+    repeat with i from 3 to (count of argv) by 4
+        set end of keys to item i of argv
+    end repeat
+    tell application "iTerm"
+        activate
+        set w to missing value
+        set opened to {}
+        repeat with x in windows
+            repeat with t in tabs of x
+                repeat with s in sessions of t
+                    set v to (variable of s named "user.cc")
+                    if keys contains v then
+                        set w to x
+                        set end of opened to v
+                    end if
+                end repeat
+            end repeat
+        end repeat
+        if w is missing value then
+            repeat with x in windows
+                if name of x is (item 2 of argv) then set w to x
+            end repeat
+        end if
+        set fresh to (w is missing value)
+        repeat with i from 3 to (count of argv) by 4
+            set k to item i of argv
+            if opened does not contain k then
+                set prof to "Claude Personal"
+                try
+                    if fresh then
+                        set w to (create window with profile ("Claude " & item (i + 1) of argv))
+                    else
+                        tell w to set nt to (create tab with profile ("Claude " & item (i + 1) of argv))
+                    end if
+                    set prof to "Claude " & item (i + 1) of argv
+                on error
+                    if fresh then
+                        set w to (create window with profile prof)
+                    else
+                        tell w to set nt to (create tab with profile prof)
+                    end if
+                end try
+                if fresh then
+                    set fresh to false
+                    set c to current session of w
+                else
+                    set c to current session of nt
+                end if
+                tell c
+                    set variable named "user.cc" to k
+                    set name to item (i + 1) of argv
+                    write text "cc-project " & quoted form of (item (i + 2) of argv) & " " & quoted form of (item (i + 3) of argv)
+                end tell
+                if side is not "" then
+                    set AppleScript's text item delimiters to (ASCII character 31)
+                    set cmds to text items of side
+                    set AppleScript's text item delimiters to ""
+                    set p to missing value
+                    repeat with cmd in cmds
+                        if p is missing value then
+                            tell c to set p to (split vertically with profile prof)
+                            set q to p
+                        else
+                            tell p to set q to (split horizontally with profile prof)
+                        end if
+                        tell q
+                            set name to item (i + 1) of argv
+                            write text "cd " & quoted form of (item (i + 2) of argv) & " && " & cmd
+                        end tell
+                    end repeat
+                    tell c to select
+                end if
+            end if
+        end repeat
+        if w is missing value then return
+        select w
+        set zoomed of w to true
+    end tell
+end run
+APPLESCRIPT
+
+[ -n "$startup" ] && osascript - ${startup//,/} <<'APPLESCRIPT'
+on run ids
+    tell application "iTerm"
+        repeat with i in ids
+            set x to (first window whose id is (i as integer))
+            if (count of tabs of x) is 1 and (count of sessions of current tab of x) is 1 then
+                if (variable of current session of x named "user.cc") is missing value then close x
+            end if
+        end repeat
+    end tell
+end run
+APPLESCRIPT
+
+PATH="/opt/homebrew/bin:$PATH" uv run -q --with iterm2 python -I - "$title" "${keys[@]}" <<'PYTHON'
+import sys, iterm2
+async def main(connection):
+    app = await iterm2.async_get_app(connection)
+    keys = set(sys.argv[2:])
+    for w in app.terminal_windows:
+        for t in w.tabs:
+            for s in t.sessions:
+                if await s.async_get_variable("user.cc") in keys:
+                    await w.async_set_title(sys.argv[1])
+                    return
+iterm2.run_until_complete(main, retry=True)
+PYTHON

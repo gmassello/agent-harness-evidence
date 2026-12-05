@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# cc-personal — abre (o enfoca) la ventana de iTerm con una pestana por proyecto personal
+D="$HOME/Documents"
+exec "$(dirname "$(readlink -f "$0")")/cc-window" "Personal Claude Code" \
+    orquestador Orquestador "$D/orquestador" "arrancá" \
+    whatsapp WhatsApp "$D/whatsapp" "arrancá" \
+    slack Slack "$D/slack" "arrancá" \
+    discord Discord "$D/discord" "arrancá" \
+    gmail Gmail "$D/gmail" "arrancá" \
+    linkedin LinkedIn "$D/linkedin" "arrancá" \
+    hotmail Hotmail "$D/hotmail" "arrancá" \
+    calendar Calendar "$D/calendar" "arrancá" \
+    reminders Reminders "$D/reminders" "arrancá" \
+    news News "$D/news" "arrancá" \
+    hackathons Hackathon "$D/dotfiles/hackathons" "arrancá"

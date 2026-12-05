@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+# Hook PreToolUse (Bash): git commit/push solo en repos cuyos remotes son todos github.com/gmassello/*, gitlab.com/gmassello/* o gitlab.com/gitlab-ai-hackathon/* y con un user.email personal (<personal-email> o el de ~/.gitconfig-personal). Fail-closed. Requiere python3.
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+
+TEXTO_ESCRIBE = re.compile(r"(^|[^\w-])git(\s.*)?\s(commit|push)(\s|$)", re.S)
+REMOTE_PERSONAL = re.compile(r"^(https://([^@/]+@)?|git@|ssh://git@)(github\.com[/:]gmassello/|gitlab\.com[/:](gmassello|gitlab-ai-hackathon)/)")
+SEPARADORES = {";", "&&", "||", "|", "&", "(", ")", "|&", ";;"}
+PREFIJOS = {"env", "command", "exec", "sudo", "time", "nohup", "xargs", "builtin", "noglob"}
+CLAVES_IDENTIDAD = ("user.", "author.", "committer.", "remote.", "url.", "include", "credential", "core.sshcommand")
+OPCIONES_CON_VALOR = {"-c", "--namespace", "--exec-path", "--config-env", "--super-prefix"}
+
+
+class Deny(Exception):
+    pass
+
+
+def git(dir_, *args):
+    r = subprocess.run(["git", "-C", dir_, *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def segmentos(cmd):
+    texto = cmd.replace("`", " ; ").replace("$(", " ( ").replace("\n", " ; ")
+    lex = shlex.shlex(texto, posix=True, punctuation_chars=True)
+    lex.whitespace_split = True
+    try:
+        tokens = list(lex)
+    except ValueError:
+        raise Deny("comando con comillas sin cerrar")
+    seg = []
+    for t in tokens:
+        if t in SEPARADORES:
+            if seg:
+                yield seg
+            seg = []
+        else:
+            seg.append(t)
+    if seg:
+        yield seg
+
+
+def resolver_dir(base, valor):
+    if base is None or "$" in valor or "`" in valor:
+        return None
+    valor = os.path.expanduser(valor)
+    return os.path.normpath(os.path.join(base, valor))
+
+
+def analizar(cmd, cwd, escrituras, otros_git, riesgos, profundidad=0):
+    if profundidad > 3:
+        raise Deny("comando anidado demasiado profundo")
+    for seg in segmentos(cmd):
+        for t in seg:
+            if " " in t and re.search(r"\bgit\b", t):
+                analizar(t, cwd, escrituras, otros_git, riesgos, profundidad + 1)
+        i = 0
+        while i < len(seg) and (seg[i] in PREFIJOS or re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", seg[i]) or (i and seg[i].startswith("-") and seg[i - 1] in PREFIJOS)):
+            if re.match(r"^GIT_", seg[i]):
+                riesgos.append("commit/push con variables GIT_* en el comando")
+            i += 1
+        if i >= len(seg) or os.path.basename(seg[i]) != "git":
+            continue
+        d = cwd
+        j = i + 1
+        while j < len(seg) and seg[j].startswith("-"):
+            op = seg[j]
+            if op == "-C" and j + 1 < len(seg):
+                d = resolver_dir(d, seg[j + 1])
+                j += 2
+                continue
+            if op == "-c" and j + 1 < len(seg):
+                if seg[j + 1].lower().startswith(CLAVES_IDENTIDAD):
+                    riesgos.append("git -c %s sobreescribe identidad o remotes" % seg[j + 1].split("=")[0])
+                j += 2
+                continue
+            if op.startswith(("--git-dir", "--work-tree", "--config-env")):
+                riesgos.append("commit/push con --git-dir/--work-tree: correrlo con git -C")
+            j += 2 if op in OPCIONES_CON_VALOR else 1
+        if j >= len(seg):
+            continue
+        sub, args = seg[j], seg[j + 1:]
+        if sub not in ("commit", "push"):
+            alias = git(d, "config", "--get", "alias." + sub) if d and os.path.isdir(d) else ""
+            if alias:
+                m = re.search(r"\b(commit|push)\b", alias)
+                if m and (alias.startswith("!") or alias.split()[0] in ("commit", "push")):
+                    sub = m.group(1)
+        if sub in ("commit", "push"):
+            escrituras.append((d, sub, args))
+        else:
+            otros_git.append((sub, args))
+
+
+def validar_repo(d, personales):
+    if d is None or not os.path.isdir(d):
+        raise Deny("no se pudo resolver el directorio del repo")
+    remotes = sorted({l.split()[1] for l in git(d, "remote", "-v").splitlines() if len(l.split()) > 1})
+    if not remotes:
+        raise Deny("el repo no tiene remotes de github.com/gmassello, gitlab.com/gmassello o gitlab.com/gitlab-ai-hackathon")
+    for url in remotes:
+        if not REMOTE_PERSONAL.match(url):
+            raise Deny("remote ajeno: %s" % url)
+    email = git(d, "config", "user.email")
+    if not email or email not in personales:
+        raise Deny("user.email del repo (%s) no es personal (%s)" % (email, " ".join(personales)))
+
+
+def validar_args(d, sub, args, personales):
+    if sub == "push":
+        if any(a.startswith(("--repo", "--receive-pack", "--exec")) for a in args):
+            raise Deny("push con --repo/--receive-pack")
+        posicionales = [a for a in args if not a.startswith("-")]
+        if posicionales and re.search(r"://|@|:|^[/.~]", posicionales[0]):
+            raise Deny("push a una URL o ruta directa (%s), no a un remote" % posicionales[0])
+    else:
+        for k, a in enumerate(args):
+            autor = a.split("=", 1)[1] if a.startswith("--author=") else (args[k + 1] if a == "--author" and k + 1 < len(args) else None)
+            if autor is not None and not any(p in autor for p in personales):
+                raise Deny("commit con --author no personal")
+        if any(a == "--all" or re.fullmatch(r"-[a-zA-Z]*a[a-zA-Z]*", a) for a in args) and git(d, "diff", "--name-only"):
+            raise Deny("commit -a con cambios sin stagear (pueden ser de otra sesion): commitear con rutas explicitas")
+
+
+def main():
+    try:
+        data = json.load(sys.stdin)
+        cmd = data.get("tool_input", {}).get("command") or ""
+        cwd = data.get("cwd") or os.getcwd()
+    except Exception:
+        raise Deny("input ilegible")
+    if not re.search(r"\bgit\b", cmd):
+        return
+    escrituras, otros_git, riesgos = [], [], []
+    analizar(cmd, cwd, escrituras, otros_git, riesgos)
+    if not escrituras and TEXTO_ESCRIBE.search(cmd):
+        escrituras.append((cwd, "commit", []))
+    if not escrituras:
+        return
+    if riesgos:
+        raise Deny(riesgos[0])
+    if re.search(r"(^|[;&|(\"'\s])(cd|pushd)\s", cmd):
+        raise Deny("commit/push combinado con cd: correrlo sin cd o con git -C")
+    if re.search(r"--git-dir|--work-tree|GIT_DIR=|GIT_WORK_TREE=|GIT_(AUTHOR|COMMITTER)_|GIT_CONFIG", cmd):
+        raise Deny("commit/push con --git-dir/--work-tree o variables GIT_*: correrlo con git -C")
+    for sub, args in otros_git:
+        if sub == "config" or (sub == "remote" and args and args[0] not in ("-v", "show", "get-url")):
+            raise Deny("commit/push en el mismo comando que git %s %s" % (sub, args[0] if args else ""))
+    perso = subprocess.run(["git", "config", "-f", os.path.expanduser("~/.gitconfig-personal"), "user.email"], capture_output=True, text=True).stdout.strip()
+    personales = ["<personal-email>"] + ([perso] if perso else [])
+    for d, sub, args in escrituras:
+        validar_repo(d, personales)
+        validar_args(d, sub, args, personales)
+
+
+try:
+    main()
+except Deny as e:
+    motivo = str(e)
+except Exception as e:
+    motivo = "error interno del guard (%s)" % type(e).__name__
+else:
+    sys.exit(0)
+print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                  "permissionDecisionReason": "claude-git-guard: %s. Dejar staged y entregar el comando con !" % motivo}}))

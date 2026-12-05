@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+
+def planear(spec, leer=lambda p: Path(p).read_text()):
+    nuevos, errores, total = {}, [], 0
+    for ruta, pares in spec.items():
+        try:
+            t = leer(ruta)
+        except OSError as e:
+            errores.append(f"{ruta}: {e.strerror}")
+            continue
+        for i, (viejo, nuevo) in enumerate(pares, 1):
+            c = t.count(viejo)
+            if c != 1:
+                errores.append(f"{ruta} #{i}: {c} apariciones de {viejo[:60]!r}")
+                continue
+            t = t.replace(viejo, nuevo)
+            total += 1
+        nuevos[ruta] = t
+    return nuevos, errores, total
+
+
+def test():
+    archivos = {"a.md": "uno dos dos tres", "b.md": "hola"}
+    nuevos, errores, total = planear({"a.md": [["uno", "1"], ["tres", "3"]], "b.md": [["hola", "chau"]]}, archivos.__getitem__)
+    assert errores == [] and total == 3
+    assert nuevos == {"a.md": "1 dos dos 3", "b.md": "chau"}
+    _, errores, _ = planear({"a.md": [["dos", "2"]]}, archivos.__getitem__)
+    assert errores == ["a.md #1: 2 apariciones de 'dos'"], errores
+    _, errores, _ = planear({"a.md": [["cuatro", "4"]]}, archivos.__getitem__)
+    assert errores == ["a.md #1: 0 apariciones de 'cuatro'"], errores
+    _, errores, _ = planear({"a.md": [["uno", "X"], ["X dos", "Y"]]}, archivos.__getitem__)
+    assert errores == [], errores
+    with tempfile.TemporaryDirectory() as d:
+        _, errores, _ = planear({f"{d}/no.md": [["a", "b"]]})
+        assert errores and "no.md" in errores[0]
+    print("ok")
+
+
+def main():
+    if sys.argv[1:] == ["--test"]:
+        return test()
+    if len(sys.argv) != 2:
+        sys.exit("uso: edit-exact <spec.json>   spec: {\"ruta\": [[\"viejo\", \"nuevo\"], ...]}   |   edit-exact --test")
+    spec = json.loads(Path(sys.argv[1]).read_text())
+    nuevos, errores, total = planear(spec)
+    if errores:
+        sys.exit("sin cambios, falla:\n  " + "\n  ".join(errores))
+    for ruta, t in nuevos.items():
+        Path(ruta).write_text(t)
+    print(f"ok {total} reemplazos en {len(nuevos)} archivos")
+
+
+if __name__ == "__main__":
+    main()
