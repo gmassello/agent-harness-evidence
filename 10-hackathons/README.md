@@ -1,4 +1,4 @@
-# 08 · Hackathons
+# 10 · Hackathons
 
 **Criteria:** all five, each one under a deadline and judged by outsiders.
 
@@ -36,4 +36,4 @@ An on-call agent for data incidents. It walks DataHub lineage to rank blast radi
 | [sundae-metrics](https://github.com/gmassello/sundae-metrics) | WebMCP challenge (~2,473 entries) | A dashboard that gives agents 6 WebMCP tools instead of a picture of a chart |
 | [second-witness](https://github.com/gmassello/second-witness) | Relate by Neo4j (deadline 2026-12-11, in progress) | Real users, real requests; see [`../09-second-witness`](../09-second-witness) |
 
-After each event I ran a retro that compares my entry with the winners. Its lessons went back into the harness as rules and skills ([`../01-harness`](../01-harness)).
+After each event I ran a retro that compares my entry with the winners. Its lessons went back into the harness as rules and skills ([`../06-harness`](../06-harness)).

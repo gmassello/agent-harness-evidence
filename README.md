@@ -10,31 +10,31 @@ The idea that runs through it: **the model proposes, code decides, a person appr
 
 | # | Folder | What it proves | Key figure |
 |---|---|---|---|
+| 01 | [Skills](01-skills) | How skills are designed; one proposed upstream | 134 skills |
+| 02 | [MCP](02-mcp) | How MCP servers are added, tested in isolation, and built | 3 exposed, 3 consumed |
+| 03 | [Consoles](03-consoles) | One agent per tool in iTerm, plus an orchestrator that can't trigger a side effect without a confirmed draft | 10 consoles |
+| 04 | [Subagents](04-agents) | Narrow roles, minimal tools, and what each one must not do | 4 |
+| 05 | [Stack and integrations](05-stack-and-integrations) | LLMs wired to real systems, with fallbacks and provider swaps | 16 repos |
+| 06 | [Harness](06-harness) | Mistake → rule → skill → script; hooks that force the lessons to be written down | 285 commits, 134 skills |
+| 07 | [Governance](07-governance) | A hook that lets the agent push only to personal repos with the personal identity | hardened 3 days after the first version |
+| 08 | [False outputs](08-false-outputs) | Tools that answered wrong without failing, each caught by a second source | 15 cases |
 | 09 | [Second Witness](09-second-witness) | A real problem, real users on a public mailing list, and features driven by their requests | ~1,400-camera network; 115 cameras running with no partner |
-| 08 | [Hackathons](08-hackathons) | Two wins: **Globant AI Quest** and **Hindsight** (DataHub, *Challenge Winners*) | 9 entries, each with what it shows |
-| 01 | [Harness](01-harness) | Mistake → rule → skill → script; hooks that force the lessons to be written down | 285 commits, 134 skills |
-| 02 | [Governance](02-governance) | A hook that lets the agent push only to personal repos with the personal identity | hardened 3 days after the first version |
-| 03 | [False outputs](03-false-outputs) | Tools that answered wrong without failing, each caught by a second source | 15 cases |
-| 04 | [Skills](04-skills) | How skills are designed; one proposed upstream | 134 skills |
-| 05 | [MCP](05-mcp) | How MCP servers are added, tested in isolation, and built | 3 exposed, 3 consumed |
-| 06 | [Consoles](06-consoles) | One agent per tool in iTerm, plus an orchestrator that can't trigger a side effect without a confirmed draft | 10 consoles |
-| 07 | [Subagents](07-agents) | Narrow roles, minimal tools, and what each one must not do | 4 |
-| 10 | [Stack and integrations](10-stack-and-integrations) | LLMs wired to real systems, with fallbacks and provider swaps | 16 repos |
+| 10 | [Hackathons](10-hackathons) | Two wins: **Globant AI Quest** and **Hindsight** (DataHub, *Challenge Winners*) | 9 entries, each with what it shows |
 
 ## Criteria map
 
 | Criterion | Strongest evidence |
 |---|---|
-| **Interaction:** structured, iterative collaboration | Plan mode with success criteria defined first ([01](01-harness)); questions to real users, and their answers turned into features ([09](09-second-witness)) |
-| **Evaluation:** explicit validation of outputs | Writes re-read through a second channel ([08](08-hackathons)); figures recomputable by command, and an isolated agent run checked against the data ([09](09-second-witness)); false-output table ([03](03-false-outputs)) |
-| **Refinement:** meaningful improvement over AI output | AI reviewer suggestions tracked one by one ([08](08-hackathons)); a misread tool field became a global rule ([05](05-mcp)); mistake → rule → script ([01](01-harness)) |
-| **Operationalization:** AI in repeatable workflows | Hooks and pre-commit checks ([01](01-harness)); skills with one owner per tool ([04](04-skills)); consoles and orchestrator ([06](06-consoles)) |
-| **Judgment:** tradeoffs and governance | Git guard ([02](02-governance)); confirmed-draft protocol ([06](06-consoles)); "the model proposes, code decides" across seven projects ([10](10-stack-and-integrations)) |
+| **Interaction:** structured, iterative collaboration | Plan mode with success criteria defined first ([06](06-harness)); questions to real users, and their answers turned into features ([09](09-second-witness)) |
+| **Evaluation:** explicit validation of outputs | Writes re-read through a second channel ([10](10-hackathons)); figures recomputable by command, and an isolated agent run checked against the data ([09](09-second-witness)); false-output table ([08](08-false-outputs)) |
+| **Refinement:** meaningful improvement over AI output | AI reviewer suggestions tracked one by one ([10](10-hackathons)); a misread tool field became a global rule ([02](02-mcp)); mistake → rule → script ([06](06-harness)) |
+| **Operationalization:** AI in repeatable workflows | Hooks and pre-commit checks ([06](06-harness)); skills with one owner per tool ([01](01-skills)); consoles and orchestrator ([03](03-consoles)) |
+| **Judgment:** tradeoffs and governance | Git guard ([07](07-governance)); confirmed-draft protocol ([03](03-consoles)); "the model proposes, code decides" across seven projects ([05](05-stack-and-integrations)) |
 
 ## What is public and what is not
 
 - **Public and linked:** every personal project repo, the Devpost winner badge, the upstream skill PR, and the mailing-list thread.
-- **Copied here from my private harness repo:** the scripts, rules and skills under 01–04, 06 and 07. They are translated to English from the Spanish originals. Code is unchanged except for comments and messages; one email address is redacted and work-specific names are removed. The commit ids and dates refer to that private repo.
+- **Copied here from my private harness repo:** the scripts, rules and skills under 01, 03, 04 and 06–08. They are translated to English from the Spanish originals. Code is unchanged except for comments and messages; one email address is redacted and work-specific names are removed. The commit ids and dates refer to that private repo.
 - **Client work is not here.** It is evidenced separately and privately.
 
 ## Claims this repo does not make

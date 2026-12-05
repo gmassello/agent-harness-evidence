@@ -1,4 +1,4 @@
-# 01 · A harness that learns from its own mistakes
+# 06 · A harness that learns from its own mistakes
 
 **Criteria:** Interaction · Evaluation · Refinement · Operationalization
 
@@ -16,9 +16,9 @@ A coding agent starts every session from zero, so it repeats the same mistakes. 
 
 `one-off note → rule in global-rules.md → gotcha table at the end of the skill → script`
 
-- The `/learnings` skill ([`../04-skills/learnings-SKILL.md`](../04-skills/learnings-SKILL.md)) reviews the session and proposes where each lesson goes. Nothing is saved without my OK.
+- The `/learnings` skill ([`../01-skills/learnings-SKILL.md`](../01-skills/learnings-SKILL.md)) reviews the session and proposes where each lesson goes. Nothing is saved without my OK.
 - A pre-commit hook regenerates the skill catalog and **blocks the commit** if a skill reads a file that no skill writes, or if a skill has no plain-language summary.
-- Rules carry the *why*. Example: "a comparison that says *no changes* proves nothing until you see that it compared something" (see [`../03-false-outputs`](../03-false-outputs)).
+- Rules carry the *why*. Example: "a comparison that says *no changes* proves nothing until you see that it compared something" (see [`../08-false-outputs`](../08-false-outputs)).
 
 ## History (private repo, commit id and date)
 

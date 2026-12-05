@@ -1,4 +1,4 @@
-# 06 · One agent per tool, in iTerm, and an orchestrator
+# 03 · One agent per tool, in iTerm, and an orchestrator
 
 **Criteria:** Judgment · Operationalization · Interaction
 

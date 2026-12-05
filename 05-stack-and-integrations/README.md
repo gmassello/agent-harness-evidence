@@ -1,4 +1,4 @@
-# 10 · Stack and integrations: connecting systems and LLMs
+# 05 · Stack and integrations: connecting systems and LLMs
 
 **Criteria:** Judgment · Operationalization · Evaluation
 
@@ -32,6 +32,6 @@ Languages: Python, TypeScript/JavaScript, Rust, Shell, Cypher. At work, also Jav
 | **Verification through a second channel** | hindsight (write via MCP, re-read via GraphQL), ringdown (call via REST, verify via MCP), lights-out (the verifier never runs the same model as the builder) | "Every run reported success" is not proof |
 | **Swappable model or engine** | recall and hindsight (Gemini, Bedrock, Anthropic), adlc (6 providers), iris (4 OCR engines, benchmarked against the same ground truth) | Choose by measurement, not by vendor; no lock-in |
 | **It works with no key** | constancia (scripted LLM), afterimage (scripted driver; the whole evaluation runs without network or tokens), recall (`psycopg`), sundae-metrics (no WebMCP) | Reproducible tests and demos, and graceful degradation |
-| **MCP, exposed and consumed** | exposed: second-witness (7), afterimage (5), sundae-metrics (6 WebMCP); consumed: DataHub, CockroachDB, telephony | Named tools with explained figures (see [`../05-mcp`](../05-mcp)) |
+| **MCP, exposed and consumed** | exposed: second-witness (7), afterimage (5), sundae-metrics (6 WebMCP); consumed: DataHub, CockroachDB, telephony | Named tools with explained figures (see [`../02-mcp`](../02-mcp)) |
 | **No long-lived secrets** | GitHub OIDC to AWS (afterimage, recall), Workload Identity Federation (plumb) | Nothing to leak |
 | **Honest disclosure** | `AI_DISCLOSURE.md` in plumb and afterimage; "honest limits" in hindsight | It says what was verified and what wasn't |

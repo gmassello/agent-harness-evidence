@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-python3 01-harness/edit-exact --test
+python3 06-harness/edit-exact --test
 
 : "${FORBIDDEN_TERMS:?set FORBIDDEN_TERMS (regex of client identifiers; kept out of the repo on purpose)}"
 pattern="${FORBIDDEN_TERMS}|[A-Za-z0-9._%+-]+@(gmail|hotmail|outlook)\.com|/Users/|/home/[a-z]"

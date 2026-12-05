@@ -1,4 +1,4 @@
-# 02 · Governance by design: what the agent may publish
+# 07 · Governance by design: what the agent may publish
 
 **Criteria:** Judgment · Evaluation · Refinement · Operationalization
 
@@ -16,10 +16,10 @@ The first version (`dc1e014`, 2026-09-26) was probed for bypasses. Three days la
 - resolves git aliases;
 - denies a push to a raw URL, `-c user.*`, `GIT_AUTHOR_*` / `GIT_COMMITTER_*`, a foreign `--author`, and `git config` / `git remote add` in the same command.
 
-Six commits so far. The guard decides from the command text, and the rules in [`../01-harness/global-rules.md`](../01-harness/global-rules.md) document how to work with it rather than around it.
+Six commits so far. The guard decides from the command text, and the rules in [`../06-harness/global-rules.md`](../06-harness/global-rules.md) document how to work with it rather than around it.
 
 ## Related rules (same file)
 
 - Credentials are inspected by **name** only (`env | cut -d= -f1`), never by value. A masking `sed` was rejected after noticing that it fails silently on BSD and prints the secret.
 - A skill or script that wraps an external endpoint is tested with a real but **harmless** call (a mock, a GET, or a reversible create) before the plan is closed.
-- A new or changed MCP server is tried in an isolated session before the config is touched (see [`../05-mcp`](../05-mcp)).
+- A new or changed MCP server is tried in an isolated session before the config is touched (see [`../02-mcp`](../02-mcp)).

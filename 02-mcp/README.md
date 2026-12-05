@@ -1,11 +1,11 @@
-# 05 · MCP: how I add, test and build them
+# 02 · MCP: how I add, test and build them
 
 **Criteria:** Evaluation · Operationalization · Judgment
 
 ## Managing the ones I use
 
 - **Declarative.** The MCP servers live in one versioned file. `install.sh` registers them in two Claude Code profiles (personal account and work account), and changing the file plus re-running it is the only way they change. Seven servers today: two MongoDB connections, Appium, AWS, a service catalog, Google Maps and a design tool. Servers added by hand outside the file are removed by hand.
-- **Tested in isolation before the config is touched.** Rule from [`../01-harness/global-rules.md`](../01-harness/global-rules.md):
+- **Tested in isolation before the config is touched.** Rule from [`../06-harness/global-rules.md`](../06-harness/global-rules.md):
   `claude -p --strict-mcp-config --mcp-config '<entry json>' --allowedTools mcp__<server>__<tool> -- "<real request>"`
   This is a throwaway session where only that tool is loaded, and `~/.claude.json` is untouched. The `--` matters: without it, `--allowedTools` swallows the request as one more tool name.
 - **Pinned distributions.** `uvx <pkg>@<v>` pins that package only and resolves its dependencies to the latest on every install, so when a project publishes a pinned distribution (a `-cli` package alongside the library), I use that one.

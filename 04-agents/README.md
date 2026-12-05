@@ -1,4 +1,4 @@
-# 07 · Subagents
+# 04 · Subagents
 
 **Criteria:** Judgment · Operationalization
 
@@ -13,7 +13,7 @@ A subagent starts with no context. It gets a narrow role, a short list of tools,
 
 The three work subagents are described here but not published.
 
-## How I delegate (from [`../01-harness/global-rules.md`](../01-harness/global-rules.md))
+## How I delegate (from [`../06-harness/global-rules.md`](../06-harness/global-rules.md))
 
 - Every delegation states an explicit goal, because the subagent starts with zero context.
 - A verification is delegated with the **raw source**, not the number I already derived, so the subagent doesn't just confirm my reading.

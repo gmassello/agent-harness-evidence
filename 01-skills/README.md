@@ -1,4 +1,4 @@
-# 04 · Skills: how I design them
+# 01 · Skills: how I design them
 
 **Criteria:** Operationalization · Refinement · Judgment
 
@@ -8,7 +8,7 @@
 |---|---:|---|
 | Work (mobile test automation) | 47 | Run, schedule and diagnose test suites; tickets and docs; PR workflow; walking app flows on a device. **Not published** (client work) |
 | `hackathon-*` | 30 | From choosing an event to delivery: brief, architecture, plan, deploy, video, submission, retro |
-| `personal-*` | 26 | One per personal tool console (see [`../06-consoles`](../06-consoles)) plus personal admin |
+| `personal-*` | 26 | One per personal tool console (see [`../03-consoles`](../03-consoles)) plus personal admin |
 | `tool-*` | 25 | **One owner per tool**: git, gh, Chrome, Playwright, Maven, adb, Allure, Mongo, ffmpeg, Appium MCP, Copilot review… |
 | others | 6 | knowledge wiki, `/learnings`, summarizing, writing requirements for an internal portal, two for a second mobile test framework |
 
