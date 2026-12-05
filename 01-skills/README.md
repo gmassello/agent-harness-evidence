@@ -2,11 +2,12 @@
 
 **Criteria:** Operationalization · Refinement · Judgment
 
-134 skills in the private harness, all written with the agent and reviewed by me:
+134 skills in the private harness, all written with the agent and reviewed by me. **[`catalog.md`](catalog.md)** lists every work skill and tool skill (anonymized), the MCP servers, APIs and CLIs they use, and the requests from a typical day that they answer.
+
 
 | Group | Skills | What they cover |
 |---|---:|---|
-| Work (mobile test automation) | 47 | Run, schedule and diagnose test suites; tickets and docs; PR workflow; walking app flows on a device. **Not published** (client work) |
+| Work (mobile test automation) | 47 (+3 below) | Run, schedule and diagnose test suites; tickets and docs; PR workflow; walking app flows on a device. Anonymized one-line catalog in [`catalog.md`](catalog.md); the skill files are not published |
 | `hackathon-*` | 30 | From choosing an event to delivery: brief, architecture, plan, deploy, video, submission, retro |
 | `personal-*` | 26 | One per personal tool console (see [`../03-consoles`](../03-consoles)) plus personal admin |
 | `tool-*` | 25 | **One owner per tool**: git, gh, Chrome, Playwright, Maven, adb, Allure, Mongo, ffmpeg, Appium MCP, Copilot review… |

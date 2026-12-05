@@ -10,7 +10,7 @@ The idea that runs through it: **the model proposes, code decides, a person appr
 
 | # | Folder | What it proves | Key figure |
 |---|---|---|---|
-| 01 | [Skills](01-skills) | How skills are designed; one proposed upstream | 134 skills |
+| 01 | [Skills](01-skills) | How skills are designed; an anonymized catalog of 50 work skills and 25 tool skills, with their MCP / API / CLI integrations and a day of real requests; one skill proposed upstream | 134 skills |
 | 02 | [MCP](02-mcp) | How MCP servers are added, tested in isolation, and built | 3 exposed, 3 consumed |
 | 03 | [Consoles](03-consoles) | One agent per tool in iTerm, plus an orchestrator that can't trigger a side effect without a confirmed draft | 10 consoles |
 | 04 | [Subagents](04-agents) | Narrow roles, minimal tools, and what each one must not do | 4 |
